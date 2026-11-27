@@ -12,6 +12,7 @@
     "dev": "node scripts/dev.mjs",
     "dev:web": "npm run dev --workspace @digsign/web",
     "dev:api": "npm run dev --workspace @digsign/api",
+    "deploy:worker": "wrangler deploy --config apps/api/wrangler.jsonc --env production",
     "build": "npm run build --workspace @digsign/shared && npm run build --workspace @digsign/validation && npm run build --workspace @digsign/web && npm run build --workspace @digsign/api",
     "typecheck": "npm run typecheck --workspace @digsign/shared && npm run typecheck --workspace @digsign/validation && npm run typecheck --workspace @digsign/web && npm run typecheck --workspace @digsign/api",
     "lint": "eslint apps packages tests --max-warnings 0",

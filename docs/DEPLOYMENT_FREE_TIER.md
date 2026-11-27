@@ -23,7 +23,7 @@ The browser-safe Supabase URL and anon key are present in the ignored local `.en
 1. Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_API_BASE_URL` as Pages build variables. Never add the service-role key here.
 2. Build and publish the web app to a Pages project using `npm run build --workspace @digsign/web` then `wrangler pages deploy apps/web/dist --project-name digsign` from the repository root.
 3. Set production Worker secrets from `apps/api` using `wrangler secret put SUPABASE_URL --env production`, then repeat for `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `WEBHOOK_ENCRYPTION_KEY`. Set the correct `CORS_ORIGINS` and API URL for the actual Pages hostname. Configure separate secret values for staging if that environment is used.
-4. Deploy explicitly to the chosen environment, e.g. `wrangler deploy --env production` from `apps/api`. Confirm the Cron Trigger is configured at five-minute intervals.
+4. Deploy explicitly to the chosen environment with `npm run deploy:worker` from the repository root. This selects `apps/api/wrangler.jsonc` and the production environment. Confirm the Cron Trigger is configured at five-minute intervals.
 5. Run `curl https://<worker>.<account>.workers.dev/health` and `curl https://<worker>.<account>.workers.dev/v1/openapi.json`.
 
 ## Release checks
