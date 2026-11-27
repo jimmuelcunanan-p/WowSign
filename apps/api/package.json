@@ -1,0 +1,19 @@
+{
+  "name": "@digsign/api",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "build": "wrangler deploy --dry-run --env production --outdir dist",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@digsign/shared": "*",
+    "@digsign/validation": "*",
+    "hono": "^4.7.2"
+  },
+  "devDependencies": {
+    "wrangler": "^4.167.0"
+  }
+}

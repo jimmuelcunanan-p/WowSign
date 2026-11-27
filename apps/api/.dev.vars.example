@@ -1,0 +1,5 @@
+﻿# Local Wrangler bindings. Copy to .dev.vars and use your local Supabase project values.
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_ANON_KEY=your-publishable-or-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-secret
+WEBHOOK_ENCRYPTION_KEY=base64-encoded-32-random-bytes

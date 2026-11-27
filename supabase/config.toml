@@ -1,0 +1,5 @@
+[functions.signing-render]
+verify_jwt = false
+
+[functions.document-verify]
+verify_jwt = true
