@@ -1,6 +1,7 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "wowsign",
+  "account_id": "202b3e391d18ecbc69240f2530dfef43",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-25",
   "compatibility_flags": ["nodejs_compat"],

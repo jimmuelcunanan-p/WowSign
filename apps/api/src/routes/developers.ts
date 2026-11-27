@@ -44,7 +44,7 @@ developerRoutes.post('/organizations/:organizationId/invitations',async c=>{
   const value=z.object({id:uuid,organization_id:uuid,email:z.string(),role:z.string(),expires_at:z.iso.datetime({ offset: true })}).safeParse(createdPayload);
   if(!created.ok||!value.success){if(createdText.includes('INVITATION_ALREADY_PENDING'))return err(c,'INVITATION_ALREADY_PENDING','A pending invitation already exists for this email. Revoke it before creating a replacement.',409);if(createdText.includes('ALREADY_ORGANIZATION_MEMBER'))return err(c,'ALREADY_ORGANIZATION_MEMBER','This email already belongs to the organization.',409);return err(c,'INVITATION_CREATE_FAILED','Invitation could not be created.',503);}
   const origin=c.env.CORS_ORIGINS.split(',')[0]?.trim().replace(/\/$/,'')??'';
-  return c.json({invitation:value.data,url:`${origin}/accept-invitation?token=${encodeURIComponent(token)}`,delivery:'manual',warning:'Copy this secure link and send it yourself. DigSign has not sent an email.'},201);
+  return c.json({invitation:value.data,url:`${origin}/accept-invitation?token=${encodeURIComponent(token)}`,delivery:'manual',warning:'Copy this secure link and send it yourself. WowSign has not sent an email.'},201);
 });
 developerRoutes.get('/organizations/:organizationId/members',async c=>{
   const org=uuid.safeParse(c.req.param('organizationId'));if(!org.success)return err(c,'INVALID_ORGANIZATION','A valid organization ID is required.',422);
@@ -154,7 +154,7 @@ developerRoutes.post('/auth/api-keys',async c=>{
     return err(c,'KEY_CREATE_FAILED',`API key insert failed (database HTTP ${created.status}${databaseCode?`, code ${databaseCode}`:''}). Check Worker database privileges and migration 0005.`,503);
   }
   if(!rows.success||!rows.data[0]){console.error({requestId:c.get('requestId'),task:'api-key-create',status:created.status,code:'INVALID_INSERT_RESPONSE'});return err(c,'KEY_CREATE_RESPONSE_INVALID','The database accepted the insert but returned an unexpected API key record. Check the api_keys columns and PostgREST schema cache before retrying.',503);}
-  return c.json({key:token,record:rows.data[0],warning:'Copy this key now. DigSign cannot show it again.'},201);
+  return c.json({key:token,record:rows.data[0],warning:'Copy this key now. WowSign cannot show it again.'},201);
 });
 
 developerRoutes.get('/auth/api-keys',async c=>{
@@ -200,7 +200,7 @@ developerRoutes.post('/auth/api-keys/:id/rotate',async c=>{
   const token=`ds_${rows.data[0].environment}_${secureToken()}`; const hash=await sha256Hex(token);
   const rotated=await supabaseService(c.env,'/rest/v1/rpc/rotate_api_key',{method:'POST',body:JSON.stringify({p_old_id:id.data,p_org:org.data,p_user:user.id,p_new_hash:hash,p_new_prefix:token.slice(0,15)})});
   const newRows=keyRows.safeParse(await jsonBody(rotated)); if(!rotated.ok||!newRows.success||!newRows.data[0])return err(c,'KEY_ROTATE_FAILED','Rotation failed; the original key remains active.',409);
-  return c.json({key:token,record:newRows.data[0],warning:'Copy this key now. DigSign cannot show it again.'},201);
+  return c.json({key:token,record:newRows.data[0],warning:'Copy this key now. WowSign cannot show it again.'},201);
 });
 
 export async function authenticateDeveloperKey(c:Context<AppEnv>,scope:string){

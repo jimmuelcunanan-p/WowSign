@@ -7,7 +7,7 @@ type Member={user_id:string;role:'owner'|'administrator'|'developer'|'member'|'v
 
 async function apiFetch(path:string,init:RequestInit){
   try{return await fetch(`${apiBase}/v1${path}`,init);}
-  catch(error){if(error instanceof TypeError)throw new Error(`Cannot reach the DigSign API at ${apiBase}. Run “npm run dev” from the project folder to start the website and API.`);throw error;}
+  catch(error){if(error instanceof TypeError)throw new Error(`Cannot reach the WowSign API at ${apiBase}. Run “npm run dev” from the project folder to start the website and API.`);throw error;}
 }
 
 export default function OrganizationMembers({organizationId,role}:{organizationId:string;role:string}){

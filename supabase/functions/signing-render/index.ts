@@ -16,11 +16,11 @@ const claimSchema = z.object({
   document_id: z.uuid(), organization_id: z.uuid(), signer_id: z.uuid(), signer_email: z.string().email(),
   signer_name: z.string(), document_title: z.string(), document_status: z.string(),
   source_bucket: z.enum(['original-documents', 'signed-documents']), source_path: z.string(),
-  signing_mode: z.enum(['sequential', 'parallel']), expires_at: z.iso.datetime(),
+  signing_mode: z.enum(['sequential', 'parallel']), expires_at: z.iso.datetime({ offset: true }),
 });
 const fieldSchema = z.object({ id: z.uuid(), signer_id: z.uuid(), field_type: z.enum(['signature', 'initials', 'date', 'text', 'checkbox']), page_number: z.number().int(), x: z.union([z.string(), z.number()]), y: z.union([z.string(), z.number()]), width: z.union([z.string(), z.number()]), height: z.union([z.string(), z.number()]), label: z.string(), required: z.boolean(), completed_value: z.string().nullable() });
-const signerSchema = z.object({ id: z.uuid(), email: z.string().email(), display_name: z.string(), signing_order: z.number().int(), status: z.string(), signed_at: z.iso.datetime().nullable() });
-const consentSchema = z.object({ signer_id: z.uuid(), consent_text_version: z.string(), consent_text: z.string(), consented_at: z.iso.datetime(), user_agent: z.string() });
+const signerSchema = z.object({ id: z.uuid(), email: z.string().email(), display_name: z.string(), signing_order: z.number().int(), status: z.string(), signed_at: z.iso.datetime({ offset: true }).nullable() });
+const consentSchema = z.object({ signer_id: z.uuid(), consent_text_version: z.string(), consent_text: z.string(), consented_at: z.iso.datetime({ offset: true }), user_agent: z.string() });
 
 type Env = { SUPABASE_URL: string; SUPABASE_ANON_KEY: string; SUPABASE_SERVICE_ROLE_KEY: string; DIGSIGN_INTERNAL_SIGNING_SECRET?: string };
 type FieldValue = { field_id: string; value: string };
@@ -131,7 +131,7 @@ async function createCertificate(data: Record<string, unknown>) {
       y -= size + 6;
     }
   };
-  line('DIGSIGN COMPLETION CERTIFICATE', true, 18);
+  line('WOWSIGN COMPLETION CERTIFICATE', true, 18);
   y -= 10;
   line('Electronic signature record. This record describes application events and does not independently verify signer identity or establish universal legal validity.', false, 9);
   y -= 14;
@@ -169,7 +169,6 @@ export default {
       return jsonError('SERVICE_UNAVAILABLE', 'Supabase function secrets are not configured.', 503);
     }
     if (request.method !== 'POST') return jsonError('METHOD_NOT_ALLOWED', 'Use POST.', 405);
-    const authorization = request.headers.get('authorization') ?? '';
     const receivedSecret = request.headers.get('x-digsign-signing-secret') ?? '';
     if (!(await constantTimeStringEqual(receivedSecret, env.DIGSIGN_INTERNAL_SIGNING_SECRET))) return jsonError('UNAUTHORIZED', 'Internal signing request is unauthorized.', 401);
     const contentLength = Number(request.headers.get('content-length') ?? '0');
@@ -258,8 +257,8 @@ export default {
         }
       }
       pdf.setTitle(document.title);
-      pdf.setSubject(`DigSign electronic signature record ${document.id}`);
-      pdf.setKeywords(['DigSign', 'electronic signature', document.id]);
+      pdf.setSubject(`WowSign electronic signature record ${document.id}`);
+      pdf.setKeywords(['WowSign', 'electronic signature', document.id]);
       const signedBytes = new Uint8Array(await pdf.save({ useObjectStreams: true, addDefaultPage: false }));
       if (signedBytes.byteLength > MAX_PDF_BYTES) throw new Error('OUTPUT_TOO_LARGE');
       const pdfHash = await sha256(signedBytes);
@@ -288,8 +287,8 @@ export default {
           rest(env, select('signing_consents', { select: 'signer_id,consent_text_version,consent_text,consented_at', signer_id: `in.(${signers.data.map(value => value.id).join(',')})` })),
         ]);
         const organizations = z.array(z.object({ name: z.string() })).safeParse(await parseJson(organizationResponse));
-        const auditEvents = z.array(z.object({ actor_type: z.string(), actor_email: z.string().nullable(), event_type: z.string(), created_at: z.iso.datetime() })).safeParse(await parseJson(auditResponse));
-        const consentRows = z.array(z.object({ signer_id: z.uuid(), consent_text_version: z.string(), consent_text: z.string(), consented_at: z.iso.datetime() })).safeParse(await parseJson(allConsentsResponse));
+        const auditEvents = z.array(z.object({ actor_type: z.string(), actor_email: z.string().nullable(), event_type: z.string(), created_at: z.iso.datetime({ offset: true }) })).safeParse(await parseJson(auditResponse));
+        const consentRows = z.array(z.object({ signer_id: z.uuid(), consent_text_version: z.string(), consent_text: z.string(), consented_at: z.iso.datetime({ offset: true }) })).safeParse(await parseJson(allConsentsResponse));
         if (!organizations.success || !auditEvents.success || !consentRows.success || !organizationResponse.ok || !auditResponse.ok || !allConsentsResponse.ok) throw new Error('COMPLETION_RECORD_UNAVAILABLE');
         const consentsBySigner = new Map(consentRows.data.map(item => [item.signer_id, item]));
         const completedSigners = signers.data.map(item => {
